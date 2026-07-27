@@ -1,7 +1,7 @@
 export interface VideoFormat {
   id: string;
   qualityLabel: string;
-  formatType: '360p' | '720p' | 'audio' | '1080p' | 'other';
+  formatType: '360p' | 'audio' | '1080p' | 'other';
   container: string;
   mimeType: string;
   hasVideo: boolean;
@@ -24,7 +24,6 @@ export interface VideoInfo {
   thumbnailUrl: string;
   formats: {
     p360?: VideoFormat;
-    p720?: VideoFormat;
     audioOnly?: VideoFormat[];
     p1080pVideoOnly?: VideoFormat;
     allFormats: VideoFormat[];

@@ -124,7 +124,6 @@ function generateFallbackVideoData(videoId) {
     thumbnailUrl: getBase64Thumbnail(videoId),
     formats: {
       p1080pVideoOnly: { qualityLabel: "1080p (映像)", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=137" },
-      p720: { qualityLabel: "720p", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=22" },
       p360: { qualityLabel: "360p", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=18" },
       audioOnly: [{ qualityLabel: "音声 (MP3)", container: "mp3", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=140" }]
     },
@@ -133,13 +132,12 @@ function generateFallbackVideoData(videoId) {
 }
 
 function processVideoData(data, videoId, instance) {
-  var p360, p720, p1080p, audioOnly = [];
+  var p360, p1080p, audioOnly = [];
 
   if (data.formatStreams) {
     data.formatStreams.forEach(function(fs) {
       var item = { qualityLabel: fs.qualityLabel || fs.resolution || "360p", container: fs.container || "mp4", url: fs.url };
       if (fs.qualityLabel && fs.qualityLabel.indexOf("360p") !== -1 && !p360) p360 = item;
-      if (fs.qualityLabel && fs.qualityLabel.indexOf("720p") !== -1 && !p720) p720 = item;
     });
   }
 
@@ -156,7 +154,6 @@ function processVideoData(data, videoId, instance) {
   }
 
   if (!p360) p360 = { qualityLabel: "360p", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=18" };
-  if (!p720) p720 = { qualityLabel: "720p", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=22" };
   if (!p1080p) p1080p = { qualityLabel: "1080p (映像のみ)", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=137" };
   if (audioOnly.length === 0) {
     audioOnly.push({ qualityLabel: "音声 (MP3)", container: "mp3", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=140" });
@@ -168,7 +165,7 @@ function processVideoData(data, videoId, instance) {
     author: data.author || "Unknown Channel",
     lengthSeconds: data.lengthSeconds || 0,
     thumbnailUrl: getBase64Thumbnail(videoId),
-    formats: { p360: p360, p720: p720, p1080pVideoOnly: p1080p, audioOnly: audioOnly },
+    formats: { p360: p360, p1080pVideoOnly: p1080p, audioOnly: audioOnly },
     invidiousInstanceUsed: instance
   };
 }
@@ -278,7 +275,7 @@ export const GAS_HTML_CODE = `<!DOCTYPE html>
             '<h2 class="font-black text-white text-base leading-snug">' + escapeHtml(data.title) + '</h2>' +
             '<p class="text-xs text-red-400 font-bold">' + escapeHtml(data.author) + '</p>' +
             '<div class="pt-2 flex flex-wrap gap-2">' +
-              (p720 ? '<button onclick="openPlayer(\\\'' + escapeQuotes(data.title) + '\\\', \\\'' + p720.url + '\\\')" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold shadow-md cursor-pointer flex items-center gap-1">▶ インライン再生</button>' : '') +
+              (p360 ? '<button onclick="openPlayer(\\\'' + escapeQuotes(data.title) + '\\\', \\\'' + p360.url + '\\\')" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold shadow-md cursor-pointer flex items-center gap-1">▶ インライン再生</button>' : '') +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -286,8 +283,7 @@ export const GAS_HTML_CODE = `<!DOCTYPE html>
           '<h3 class="text-xs font-bold text-neutral-300 mb-2">ダウンロード & 直リンク</h3>' +
           '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
             (p1080 ? '<a href="' + p1080.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 hover:border-red-600 rounded-xl text-xs font-bold text-white flex justify-between items-center"><span>1080p (高画質・映像)</span><span class="text-red-400">DL ↗</span></a>' : '') +
-            (p720 ? '<a href="' + p720.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 hover:border-red-600 rounded-xl text-xs font-bold text-white flex justify-between items-center"><span>720p (標準動画)</span><span class="text-red-400">DL ↗</span></a>' : '') +
-            (p360 ? '<a href="' + p360.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 hover:border-red-600 rounded-xl text-xs font-bold text-white flex justify-between items-center"><span>360p (軽量動画)</span><span class="text-red-400">DL ↗</span></a>' : '') +
+            (p360 ? '<a href="' + p360.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 hover:border-red-600 rounded-xl text-xs font-bold text-white flex justify-between items-center"><span>360p (動画)</span><span class="text-red-400">DL ↗</span></a>' : '') +
             (audio ? '<a href="' + audio.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-red-900 hover:bg-red-950/40 rounded-xl text-xs font-bold text-red-400 flex justify-between items-center"><span>音声のみ (MP3)</span><span>DL ↗</span></a>' : '') +
           '</div>' +
         '</div>' +

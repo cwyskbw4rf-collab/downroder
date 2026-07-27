@@ -43,25 +43,12 @@ export const VideoDetailCard: React.FC<VideoDetailCardProps> = ({ video, onSelec
     sizeFormatted: '自動サイズ算定'
   };
 
-  const p720 = video.formats.p720 || {
-    id: `fb_720p_${video.videoId}`,
-    qualityLabel: '720p (MP4)',
-    formatType: '720p',
-    container: 'mp4',
-    mimeType: 'video/mp4',
-    hasVideo: true,
-    hasAudio: true,
-    url: `https://yt.omada.cafe/latest_version?id=${video.videoId}&itag=22`,
-    isGoogleVideo: false,
-    sizeFormatted: '自動サイズ算定'
-  };
-
   const audioFormat = video.formats.audioOnly?.[0] || {
     id: `fb_audio_${video.videoId}`,
-    qualityLabel: '音声 (M4A)',
+    qualityLabel: '音声 (MP3)',
     formatType: 'audio',
-    container: 'm4a',
-    mimeType: 'audio/mp4',
+    container: 'mp3',
+    mimeType: 'audio/mp3',
     hasVideo: false,
     hasAudio: true,
     url: `https://yt.omada.cafe/latest_version?id=${video.videoId}&itag=140`,
@@ -106,9 +93,9 @@ export const VideoDetailCard: React.FC<VideoDetailCardProps> = ({ video, onSelec
             </div>
             
             {/* Quick Play Button */}
-            {p720?.url || p360?.url ? (
+            {p360?.url ? (
               <button
-                onClick={() => onPlayDirect(p720 || p360!)}
+                onClick={() => onPlayDirect(p360)}
                 className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-semibold"
               >
                 <div className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/40 transform group-hover:scale-110 transition-transform">
@@ -185,11 +172,14 @@ export const VideoDetailCard: React.FC<VideoDetailCardProps> = ({ video, onSelec
             </span>
           </div>
 
-          {/* 4 Main Requested Formats Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          {/* Main Requested Formats Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
             
             {/* 360p (映像＋音声) */}
-            <div className="bg-neutral-950 border border-neutral-800 hover:border-red-900 rounded-xl p-4 flex flex-col justify-between transition-all group">
+            <div className="bg-neutral-950 border border-red-800/80 hover:border-red-500 rounded-xl p-4 flex flex-col justify-between transition-all group relative overflow-hidden shadow-lg shadow-red-950/20">
+              <div className="absolute top-0 right-0 bg-red-600 text-[10px] font-black text-white px-2 py-0.5 rounded-bl">
+                動画(音声付)
+              </div>
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="px-2 py-0.5 bg-neutral-900 text-neutral-300 border border-neutral-700 rounded text-[11px] font-bold flex items-center gap-1">
@@ -197,43 +187,17 @@ export const VideoDetailCard: React.FC<VideoDetailCardProps> = ({ video, onSelec
                   </span>
                   <span className="text-[11px] text-neutral-400 font-bold">映像＋音声</span>
                 </div>
-                <h4 className="text-sm font-bold text-white">標準画質 (360p)</h4>
-                <p className="text-xs text-neutral-400 mt-1">MP4形式 / 軽量サイズ</p>
+                <h4 className="text-sm font-bold text-white">動画再生・保存 (360p)</h4>
+                <p className="text-xs text-neutral-400 mt-1">MP4形式 / 音声付き標準動画</p>
                 <p className="text-xs font-mono text-red-400 mt-2">{p360?.sizeFormatted || '自動サイズ算定'}</p>
               </div>
 
               <button
                 onClick={() => onSelectFormat(p360)}
-                className="mt-4 w-full py-2.5 bg-neutral-900 hover:bg-red-600 text-white text-xs font-black rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>360p 保存/再生</span>
-              </button>
-            </div>
-
-            {/* 720p (映像＋音声) */}
-            <div className="bg-neutral-950 border border-red-800/80 hover:border-red-500 rounded-xl p-4 flex flex-col justify-between transition-all group relative overflow-hidden shadow-lg shadow-red-950/20">
-              <div className="absolute top-0 right-0 bg-red-600 text-[10px] font-black text-white px-2 py-0.5 rounded-bl">
-                一番人気
-              </div>
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="px-2 py-0.5 bg-red-950 text-red-300 border border-red-800 rounded text-[11px] font-bold flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" /> 720p HD
-                  </span>
-                  <span className="text-[11px] text-red-400 font-bold">映像＋音声</span>
-                </div>
-                <h4 className="text-sm font-bold text-white">高画質 (720p)</h4>
-                <p className="text-xs text-neutral-400 mt-1">MP4形式 / おすすめクオリティ</p>
-                <p className="text-xs font-mono text-red-400 mt-2">{p720?.sizeFormatted || '自動サイズ算定'}</p>
-              </div>
-
-              <button
-                onClick={() => onSelectFormat(p720)}
                 className="mt-4 w-full py-2.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white text-xs font-black rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-md shadow-red-600/30 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>720p 保存/再生</span>
+                <span>360p 保存/再生</span>
               </button>
             </div>
 

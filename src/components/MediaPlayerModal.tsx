@@ -75,106 +75,97 @@ export const MediaPlayerModal: React.FC<MediaPlayerModalProps> = ({
           </div>
         </div>
 
-        {/* Player Mode Switcher Tabs for Video */}
-        {!isAudioOnly && (
-          <div className="flex items-center justify-center gap-1.5 sm:gap-2 p-2 bg-neutral-950 border-b border-neutral-800 text-xs font-bold overflow-x-auto">
-            <button
-              onClick={() => setPlayerMode('embed')}
-              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                playerMode === 'embed' ? 'bg-red-600 text-white shadow-md shadow-red-600/30 font-black' : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
-              }`}
-            >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>YouTube 埋め込み (動作確実)</span>
-            </button>
-            <button
-              onClick={() => setPlayerMode('stream')}
-              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                playerMode === 'stream' ? 'bg-red-600 text-white shadow-md shadow-red-600/30 font-black' : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
-              }`}
-            >
-              <Film className="w-3.5 h-3.5" />
-              <span>ストリーム直接再生</span>
-            </button>
-            <button
-              onClick={() => setPlayerMode('invidious')}
-              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                playerMode === 'invidious' ? 'bg-red-600 text-white shadow-md shadow-red-600/30 font-black' : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
-              }`}
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>Invidious 埋め込み</span>
-            </button>
-          </div>
-        )}
+        {/* Player Mode Switcher Tabs for Audio & Video */}
+        <div className="flex items-center justify-center gap-1.5 sm:gap-2 p-2 bg-neutral-950 border-b border-neutral-800 text-xs font-bold overflow-x-auto">
+          <button
+            onClick={() => setPlayerMode('embed')}
+            className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              playerMode === 'embed' ? 'bg-red-600 text-white shadow-md shadow-red-600/30 font-black' : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
+            }`}
+          >
+            <Play className="w-3.5 h-3.5 fill-current text-white" />
+            <span>YouTube 埋め込み (動作確実)</span>
+          </button>
+          <button
+            onClick={() => setPlayerMode('stream')}
+            className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              playerMode === 'stream' ? 'bg-red-600 text-white shadow-md shadow-red-600/30 font-black' : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
+            }`}
+          >
+            {isAudioOnly ? <Music className="w-3.5 h-3.5" /> : <Film className="w-3.5 h-3.5" />}
+            <span>ストリーム直接再生</span>
+          </button>
+          <button
+            onClick={() => setPlayerMode('invidious')}
+            className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              playerMode === 'invidious' ? 'bg-red-600 text-white shadow-md shadow-red-600/30 font-black' : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
+            }`}
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Invidious 埋め込み</span>
+          </button>
+        </div>
 
         {/* Media Player Body */}
         <div className="bg-neutral-950/60 flex-1 flex flex-col items-center justify-center p-3 sm:p-6 min-h-[280px] overflow-y-auto">
-          {isAudioOnly ? (
-            <div className="w-full max-w-md p-5 sm:p-6 bg-black border border-red-900/60 rounded-2xl text-center flex flex-col items-center my-auto shadow-2xl relative">
-              
-              <div className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden shadow-2xl mb-4 border border-red-900/40 shrink-0">
-                <img 
-                  src={video.thumbnailUrl} 
-                  alt={video.title} 
-                  className="w-full h-full object-cover"
-                  referrerPolicy="no-referrer"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-center justify-center">
-                  <Music className="w-10 h-10 text-red-500 animate-pulse" />
-                </div>
-              </div>
-
-              <h4 className="text-sm sm:text-base font-bold text-white mb-1 line-clamp-2 leading-snug">{video.title}</h4>
-              <p className="text-xs text-red-400 font-semibold mb-5">{video.author}</p>
-
-              <audio
-                controls
-                autoPlay
-                src={currentSrc}
-                onError={handleMediaError}
-                className="w-full focus:outline-none accent-red-600 rounded-lg"
+          {playerMode === 'embed' && (
+            <div className="w-full aspect-video max-h-[60vh] rounded-xl overflow-hidden border border-neutral-800 shadow-2xl bg-black">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1`}
+                title={video.title}
+                className="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
               />
-
-              <div className="mt-5 w-full flex items-center justify-center gap-2">
-                <button
-                  onClick={() => onDownloadFromPlayer(video, format)}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-black flex items-center gap-2 transition-all shadow-md shadow-red-600/30 cursor-pointer active:scale-95"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>この音声をダウンロード</span>
-                </button>
-              </div>
             </div>
-          ) : (
-            <div className="relative w-full h-full flex flex-col items-center justify-center bg-black rounded-xl overflow-hidden min-h-[260px]">
-              {playerMode === 'embed' && (
-                <div className="w-full aspect-video rounded-lg overflow-hidden border border-neutral-800 shadow-2xl">
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1`}
-                    title={video.title}
-                    className="w-full h-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              )}
+          )}
 
-              {playerMode === 'invidious' && (
-                <div className="w-full aspect-video rounded-lg overflow-hidden border border-neutral-800 shadow-2xl">
-                  <iframe
-                    src={`https://yt.omada.cafe/embed/${video.videoId}?autoplay=1`}
-                    title={video.title}
-                    className="w-full h-full border-0"
-                    allowFullScreen
-                  />
-                </div>
-              )}
+          {playerMode === 'invidious' && (
+            <div className="w-full aspect-video max-h-[60vh] rounded-xl overflow-hidden border border-neutral-800 shadow-2xl bg-black">
+              <iframe
+                src={`https://yt.omada.cafe/embed/${video.videoId}?autoplay=1`}
+                title={video.title}
+                className="w-full h-full border-0"
+                allowFullScreen
+              />
+            </div>
+          )}
 
-              {playerMode === 'stream' && (
+          {playerMode === 'stream' && (
+            isAudioOnly ? (
+              <div className="w-full max-w-md p-5 sm:p-6 bg-black border border-red-900/60 rounded-2xl text-center flex flex-col items-center my-auto shadow-2xl relative">
+                <div className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden shadow-2xl mb-4 border border-red-900/40 shrink-0">
+                  <img 
+                    src={video.thumbnailUrl} 
+                    alt={video.title} 
+                    className="w-full h-full object-cover"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-center justify-center">
+                    <Music className="w-10 h-10 text-red-500 animate-pulse" />
+                  </div>
+                </div>
+
+                <h4 className="text-sm sm:text-base font-bold text-white mb-1 line-clamp-2 leading-snug">{video.title}</h4>
+                <p className="text-xs text-red-400 font-semibold mb-5">{video.author}</p>
+
+                <audio
+                  controls
+                  autoPlay
+                  src={currentSrc}
+                  onError={handleMediaError}
+                  className="w-full focus:outline-none accent-red-600 rounded-lg"
+                />
+
+                <p className="text-[11px] text-neutral-400 mt-3">
+                  ※ 再生できない場合は「YouTube 埋め込み」タブに自動切替されます
+                </p>
+              </div>
+            ) : (
+              <div className="relative w-full h-full flex flex-col items-center justify-center bg-black rounded-xl overflow-hidden min-h-[260px]">
                 <video
                   controls
                   autoPlay
@@ -183,8 +174,8 @@ export const MediaPlayerModal: React.FC<MediaPlayerModalProps> = ({
                   className="w-full max-h-[60vh] object-contain rounded-lg shadow-2xl"
                   onError={handleMediaError}
                 />
-              )}
-            </div>
+              </div>
+            )
           )}
         </div>
 
@@ -193,14 +184,14 @@ export const MediaPlayerModal: React.FC<MediaPlayerModalProps> = ({
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
             <span className="text-[11px] sm:text-xs">
-              {playerMode === 'embed' ? 'YouTube 埋め込みプレイヤーで高画質再生中' : playerMode === 'invidious' ? 'Invidious プレイヤーで再生中' : 'ストリーム直接再生'}
+              {playerMode === 'embed' ? 'YouTube 埋め込みプレイヤーで高画質・高音質再生中' : playerMode === 'invidious' ? 'Invidious プレイヤーで再生中' : 'ストリーム直接再生中'}
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               onClick={() => onDownloadFromPlayer(video, format)}
-              className="px-3 py-1 bg-red-600 hover:bg-red-500 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+              className="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 shadow-md shadow-red-600/30"
             >
               <Download className="w-3.5 h-3.5" />
               <span>保存する</span>
@@ -208,7 +199,7 @@ export const MediaPlayerModal: React.FC<MediaPlayerModalProps> = ({
 
             <button
               onClick={onClose}
-              className="px-3 py-1 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+              className="px-3 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold rounded-lg transition-colors cursor-pointer"
             >
               閉じる
             </button>

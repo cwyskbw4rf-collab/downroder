@@ -202,13 +202,6 @@ app.get("/api/video-info", async (req, res) => {
             publishedText: "YouTube",
             formatStreams: [
               {
-                qualityLabel: "720p",
-                container: "mp4",
-                type: "video/mp4",
-                url: `https://yt.omada.cafe/latest_version?id=${videoId}&itag=22`,
-                clen: 0
-              },
-              {
                 qualityLabel: "360p",
                 container: "mp4",
                 type: "video/mp4",
@@ -243,13 +236,6 @@ app.get("/api/video-info", async (req, res) => {
         viewCount: 0,
         publishedText: "YouTube",
         formatStreams: [
-          {
-            qualityLabel: "720p",
-            container: "mp4",
-            type: "video/mp4",
-            url: `https://yt.omada.cafe/latest_version?id=${videoId}&itag=22`,
-            clen: 0
-          },
           {
             qualityLabel: "360p",
             container: "mp4",
@@ -399,26 +385,6 @@ app.get("/api/video-info", async (req, res) => {
       p360.url = `https://yt.omada.cafe/latest_version?id=${videoId}&itag=18`;
     }
 
-    let p720 = allParsedFormats.find(f => f.hasVideo && f.hasAudio && f.qualityLabel.includes("720p"))
-      || allParsedFormats.find(f => f.hasVideo && f.hasAudio && f.formatType === "720p");
-    if (!p720) {
-      p720 = {
-        id: 'fb_720p',
-        qualityLabel: '720p (HD)',
-        formatType: '720p',
-        container: 'mp4',
-        mimeType: 'video/mp4',
-        hasVideo: true,
-        hasAudio: true,
-        url: `https://yt.omada.cafe/latest_version?id=${videoId}&itag=22`,
-        isGoogleVideo: false,
-        sizeFormatted: '720p HD (MP4)'
-      };
-      allParsedFormats.push(p720);
-    } else if (!p720.url) {
-      p720.url = `https://yt.omada.cafe/latest_version?id=${videoId}&itag=22`;
-    }
-
     let p1080pVideoOnly = allParsedFormats.find(f => f.hasVideo && f.qualityLabel.includes("1080p"));
     if (!p1080pVideoOnly) {
       p1080pVideoOnly = {
@@ -469,7 +435,6 @@ app.get("/api/video-info", async (req, res) => {
       rawThumbnailUrl,
       formats: {
         p360,
-        p720,
         audioOnly,
         p1080pVideoOnly,
         allFormats: allParsedFormats
@@ -661,7 +626,7 @@ app.get("/api/stream-player", async (req, res) => {
     for (const url of urlsToTry) {
       try {
         const resp = await fetch(url, { headers: reqHeaders, redirect: 'follow' });
-        if (resp.ok && resp.body) {
+        if ((resp.ok || resp.status === 206) && resp.body) {
           response = resp;
           break;
         }
@@ -670,8 +635,8 @@ app.get("/api/stream-player", async (req, res) => {
       }
     }
 
-    if (!response || !response.ok || !response.body) {
-      return res.status(500).send("Failed to load video stream from servers");
+    if (!response || !response.body) {
+      return res.status(500).send("Failed to load stream");
     }
 
     res.status(response.status);
@@ -689,8 +654,12 @@ app.get("/api/stream-player", async (req, res) => {
       if (val) res.setHeader(h, val);
     });
 
-    if (!res.getHeader("content-type")) {
-      res.setHeader("Content-Type", formatType.includes("audio") ? "audio/mp4" : "video/mp4");
+    res.setHeader("Accept-Ranges", "bytes");
+
+    if (formatType.includes("audio")) {
+      res.setHeader("Content-Type", response.headers.get("content-type") || "audio/mp4");
+    } else {
+      res.setHeader("Content-Type", response.headers.get("content-type") || "video/mp4");
     }
 
     Readable.fromWeb(response.body as any).pipe(res);
