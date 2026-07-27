@@ -1,0 +1,6 @@
+{
+  "name": "海斗ダウンローダー",
+  "description": "YouTube動画・音声ダウンロードアプリ（360p/720p/1080p映像のみ/音声のみ対応）",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
