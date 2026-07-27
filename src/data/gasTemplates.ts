@@ -2,8 +2,8 @@
 
 export const GAS_CODE_GS = `/**
  * 海斗ダウンローダー - Google Apps Script (Code.gs)
- * フル機能版: 動画解析 / 検索 / トレンド取得 / 1080p・720p・360p・音声対応
- * サムネイルBase64変換 & 個別リンク発行機能付き
+ * フル機能版: 動画解析 / 検索 / トレンド取得 / 1080p・720p・360p・MP3音声対応
+ * サムネイルBase64変換機能付き
  */
 
 function doGet(e) {
@@ -193,7 +193,7 @@ export const GAS_HTML_CODE = `<!DOCTYPE html>
         <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center font-black text-xl text-white shadow-lg shadow-red-600/50">海</div>
         <div>
           <h1 class="text-lg font-black text-red-500 tracking-wide">海斗ダウンローダー</h1>
-          <p class="text-[11px] text-neutral-400">GAS フル機能対応 WebApp (Base64サムネ＆個別リンク発行対応)</p>
+          <p class="text-[11px] text-neutral-400">GAS フル機能対応 WebApp (Base64サムネ＆MP3音声対応)</p>
         </div>
       </div>
     </header>
@@ -271,45 +271,6 @@ export const GAS_HTML_CODE = `<!DOCTYPE html>
         .fetchVideoInfo(q);
     }
 
-    function generateShareLink(videoId) {
-      var baseUrl = window.location.href.split('?')[0].split('#')[0];
-      var shareUrl = baseUrl + '?v=' + encodeURIComponent(videoId);
-      
-      navigator.clipboard.writeText(shareUrl).then(function() {
-        alert('🔗 個別配布用リンクをコピーしました！\\n\\n' + shareUrl + '\\n\\nこのリンクを誰にでも共有できます。');
-      }).catch(function() {
-        prompt('このリンクをコピーして共有してください:', shareUrl);
-      });
-    }
-
-    function renderVideoResult(data) {
-      showLoading(false);
-      if (!data || data.error) return handleError(data ? data.error : '解析できませんでした');
-
-      if (data.type === 'search' && data.results) {
-        var searchHtml = '<div class="p-5 bg-neutral-950 border border-neutral-800 rounded-2xl space-y-4 animate-fade-in">' +
-          '<h3 class="text-sm font-bold text-red-400">🔍 「' + escapeHtml(data.query) + '」の検索結果 (' + data.results.length + '件)</h3>' +
-          '<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">';
-        data.results.forEach(function(item) {
-          searchHtml += '<div onclick="setQuery(\\\'' + item.videoId + '\\\')" class="p-3 bg-black border border-neutral-800 hover:border-red-600 rounded-xl transition-all cursor-pointer group flex flex-col justify-between">' +
-            '<div>' +
-              '<img src="' + item.thumbnailUrl + '" class="w-full aspect-video object-cover rounded-lg mb-2 bg-neutral-900" />' +
-              '<h4 class="text-xs font-bold text-white line-clamp-2 group-hover:text-red-400 mb-1">' + escapeHtml(item.title) + '</h4>' +
-              '<p class="text-[10px] text-neutral-400 line-clamp-1">' + escapeHtml(item.author) + '</p>' +
-            '</div>' +
-            '<button class="mt-2 w-full py-1.5 bg-red-600/20 text-red-400 group-hover:bg-red-600 group-hover:text-white rounded-lg text-[11px] font-bold transition-all">解析してリンク取得</button>' +
-          '</div>';
-        });
-        searchHtml += '</div></div>';
-        document.getElementById('resultView').innerHTML = searchHtml;
-        return;
-      }
-
-      var p1080 = data.formats.p1080pVideoOnly;
-      var p720 = data.formats.p720;
-      var p360 = data.formats.p360;
-      var audio = data.formats.audioOnly && data.formats.audioOnly[0];
-
       var html = '<div class="p-5 bg-neutral-950 border border-red-900 rounded-2xl shadow-2xl space-y-4 animate-fade-in">' +
         '<div class="flex flex-col sm:flex-row gap-4">' +
           '<img src="' + data.thumbnailUrl + '" class="w-full sm:w-48 aspect-video object-cover rounded-xl border border-neutral-800 shadow-md bg-neutral-900" />' +
@@ -318,7 +279,6 @@ export const GAS_HTML_CODE = `<!DOCTYPE html>
             '<p class="text-xs text-red-400 font-bold">' + escapeHtml(data.author) + '</p>' +
             '<div class="pt-2 flex flex-wrap gap-2">' +
               (p720 ? '<button onclick="openPlayer(\\\'' + escapeQuotes(data.title) + '\\\', \\\'' + p720.url + '\\\')" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold shadow-md cursor-pointer flex items-center gap-1">▶ インライン再生</button>' : '') +
-              '<button onclick="generateShareLink(\\\'' + data.videoId + '\\\')" class="px-3.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-red-300 border border-red-800/80 rounded-lg text-xs font-bold shadow-md cursor-pointer flex items-center gap-1">🔗 配布用個別リンクを発行</button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -328,7 +288,7 @@ export const GAS_HTML_CODE = `<!DOCTYPE html>
             (p1080 ? '<a href="' + p1080.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 hover:border-red-600 rounded-xl text-xs font-bold text-white flex justify-between items-center"><span>1080p (高画質・映像)</span><span class="text-red-400">DL ↗</span></a>' : '') +
             (p720 ? '<a href="' + p720.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 hover:border-red-600 rounded-xl text-xs font-bold text-white flex justify-between items-center"><span>720p (標準動画)</span><span class="text-red-400">DL ↗</span></a>' : '') +
             (p360 ? '<a href="' + p360.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 hover:border-red-600 rounded-xl text-xs font-bold text-white flex justify-between items-center"><span>360p (軽量動画)</span><span class="text-red-400">DL ↗</span></a>' : '') +
-            (audio ? '<a href="' + audio.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-red-900 hover:bg-red-950/40 rounded-xl text-xs font-bold text-red-400 flex justify-between items-center"><span>音声のみ (m4a/MP3)</span><span>DL ↗</span></a>' : '') +
+            (audio ? '<a href="' + audio.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-red-900 hover:bg-red-950/40 rounded-xl text-xs font-bold text-red-400 flex justify-between items-center"><span>音声のみ (MP3)</span><span>DL ↗</span></a>' : '') +
           '</div>' +
         '</div>' +
       '</div>';

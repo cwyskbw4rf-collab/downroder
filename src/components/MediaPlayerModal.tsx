@@ -17,35 +17,26 @@ export const MediaPlayerModal: React.FC<MediaPlayerModalProps> = ({
   format,
   onDownloadFromPlayer
 }) => {
-  const [hasError, setHasError] = useState(false);
+  const [playerMode, setPlayerMode] = useState<'embed' | 'stream' | 'invidious'>('embed');
   const [currentSrc, setCurrentSrc] = useState('');
-  const [useEmbed, setUseEmbed] = useState(false);
 
   React.useEffect(() => {
     if (isOpen && format && video) {
       const isAudio = !format.hasVideo && format.hasAudio;
       const proxyUrl = `/api/stream-player?url=${encodeURIComponent(format.url || '')}&videoId=${video.videoId}&formatType=${format.formatType || (isAudio ? 'audio' : '360p')}`;
       setCurrentSrc(proxyUrl);
-      setHasError(false);
-      setUseEmbed(false);
+      // Default to embed for guaranteed smooth playback unless audio-only
+      setPlayerMode('embed');
     }
   }, [isOpen, format, video]);
 
   if (!isOpen || !video || !format) return null;
 
   const isAudioOnly = !format.hasVideo && format.hasAudio;
-  const directUrl = format.url || `https://yt.omada.cafe/latest_version?id=${video.videoId}&itag=${isAudioOnly ? '140' : '18'}`;
 
   const handleMediaError = () => {
-    if (currentSrc.includes('/api/stream-player')) {
-      // Fallback to direct stream URL
-      setCurrentSrc(directUrl);
-    } else if (!useEmbed && !isAudioOnly) {
-      // Fallback to YouTube embed player
-      setUseEmbed(true);
-    } else {
-      setHasError(true);
-    }
+    // Switch immediately to embed on stream failure
+    setPlayerMode('embed');
   };
 
   return (
@@ -83,6 +74,39 @@ export const MediaPlayerModal: React.FC<MediaPlayerModalProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Player Mode Switcher Tabs for Video */}
+        {!isAudioOnly && (
+          <div className="flex items-center justify-center gap-1.5 sm:gap-2 p-2 bg-neutral-950 border-b border-neutral-800 text-xs font-bold overflow-x-auto">
+            <button
+              onClick={() => setPlayerMode('embed')}
+              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                playerMode === 'embed' ? 'bg-red-600 text-white shadow-md shadow-red-600/30 font-black' : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
+              }`}
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>YouTube 埋め込み (動作確実)</span>
+            </button>
+            <button
+              onClick={() => setPlayerMode('stream')}
+              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                playerMode === 'stream' ? 'bg-red-600 text-white shadow-md shadow-red-600/30 font-black' : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
+              }`}
+            >
+              <Film className="w-3.5 h-3.5" />
+              <span>ストリーム直接再生</span>
+            </button>
+            <button
+              onClick={() => setPlayerMode('invidious')}
+              className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                playerMode === 'invidious' ? 'bg-red-600 text-white shadow-md shadow-red-600/30 font-black' : 'bg-neutral-900 text-neutral-300 hover:bg-neutral-800'
+              }`}
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Invidious 埋め込み</span>
+            </button>
+          </div>
+        )}
 
         {/* Media Player Body */}
         <div className="bg-neutral-950/60 flex-1 flex flex-col items-center justify-center p-3 sm:p-6 min-h-[280px] overflow-y-auto">
@@ -127,7 +151,7 @@ export const MediaPlayerModal: React.FC<MediaPlayerModalProps> = ({
             </div>
           ) : (
             <div className="relative w-full h-full flex flex-col items-center justify-center bg-black rounded-xl overflow-hidden min-h-[260px]">
-              {useEmbed ? (
+              {playerMode === 'embed' && (
                 <div className="w-full aspect-video rounded-lg overflow-hidden border border-neutral-800 shadow-2xl">
                   <iframe
                     src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1`}
@@ -137,31 +161,20 @@ export const MediaPlayerModal: React.FC<MediaPlayerModalProps> = ({
                     allowFullScreen
                   />
                 </div>
-              ) : hasError ? (
-                <div className="p-6 text-center flex flex-col items-center max-w-md my-auto">
-                  <AlertCircle className="w-12 h-12 text-red-500 mb-3" />
-                  <h4 className="text-white font-bold text-sm mb-1">ストリーム再生に失敗しました</h4>
-                  <p className="text-xs text-neutral-400 mb-4">
-                    動画サーバーの制限により直接再生できない可能性があります。直接ダウンロードまたは新規タブで開いて保存してください。
-                  </p>
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    <button
-                      onClick={() => setUseEmbed(true)}
-                      className="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <Play className="w-4 h-4 text-red-500" />
-                      <span>YouTube 埋め込みで再生</span>
-                    </button>
-                    <button
-                      onClick={() => onDownloadFromPlayer(video, format)}
-                      className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-md shadow-red-600/30 cursor-pointer"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>ファイルをダウンロード</span>
-                    </button>
-                  </div>
+              )}
+
+              {playerMode === 'invidious' && (
+                <div className="w-full aspect-video rounded-lg overflow-hidden border border-neutral-800 shadow-2xl">
+                  <iframe
+                    src={`https://yt.omada.cafe/embed/${video.videoId}?autoplay=1`}
+                    title={video.title}
+                    className="w-full h-full border-0"
+                    allowFullScreen
+                  />
                 </div>
-              ) : (
+              )}
+
+              {playerMode === 'stream' && (
                 <video
                   controls
                   autoPlay
@@ -179,7 +192,9 @@ export const MediaPlayerModal: React.FC<MediaPlayerModalProps> = ({
         <div className="p-3 px-4 sm:px-6 bg-neutral-950 border-t border-red-950 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span className="text-[11px] sm:text-xs">ストリーム直接再生</span>
+            <span className="text-[11px] sm:text-xs">
+              {playerMode === 'embed' ? 'YouTube 埋め込みプレイヤーで高画質再生中' : playerMode === 'invidious' ? 'Invidious プレイヤーで再生中' : 'ストリーム直接再生'}
+            </span>
           </div>
 
           <div className="flex items-center gap-3">

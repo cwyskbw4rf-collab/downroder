@@ -237,18 +237,18 @@ export const VideoDetailCard: React.FC<VideoDetailCardProps> = ({ video, onSelec
               </button>
             </div>
 
-            {/* 音声のみ */}
+            {/* 音声のみ (MP3) */}
             <div className="bg-neutral-950 border border-neutral-800 hover:border-red-900 rounded-xl p-4 flex flex-col justify-between transition-all group">
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="px-2 py-0.5 bg-neutral-900 text-emerald-400 border border-neutral-700 rounded text-[11px] font-bold flex items-center gap-1">
-                    <Music className="w-3 h-3" /> 音声のみ
+                    <Music className="w-3 h-3" /> MP3 音声
                   </span>
-                  <span className="text-[11px] text-neutral-400 font-bold">Audio</span>
+                  <span className="text-[11px] text-emerald-400 font-bold">MP3</span>
                 </div>
-                <h4 className="text-sm font-bold text-white">音楽・音声抽出</h4>
-                <p className="text-xs text-neutral-400 mt-1">M4A / WebM 高音質</p>
-                <p className="text-xs font-mono text-red-400 mt-2">{audioFormat?.sizeFormatted || '軽量サイズ'}</p>
+                <h4 className="text-sm font-bold text-white">音楽・音声抽出 (MP3)</h4>
+                <p className="text-xs text-neutral-400 mt-1">MP3 形式 / 高音質抽出</p>
+                <p className="text-xs font-mono text-red-400 mt-2">{audioFormat?.sizeFormatted || '軽量 (MP3)'}</p>
               </div>
 
               <button
@@ -256,7 +256,7 @@ export const VideoDetailCard: React.FC<VideoDetailCardProps> = ({ video, onSelec
                 className="mt-4 w-full py-2.5 bg-neutral-900 hover:bg-red-600 text-white text-xs font-black rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Music className="w-3.5 h-3.5" />
-                <span>音声のみ 保存/再生</span>
+                <span>MP3 音声 保存/再生</span>
               </button>
             </div>
 

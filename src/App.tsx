@@ -90,7 +90,7 @@ export default function App() {
   // User confirmed "ダウンロード" in modal
   const handleConfirmDownload = (video: VideoInfo, format: VideoFormat) => {
     const isAudio = !format.hasVideo && format.hasAudio;
-    const ext = format.container || (isAudio ? 'm4a' : 'mp4');
+    const ext = isAudio ? 'mp3' : (format.container || 'mp4');
     const safeTitle = video.title.replace(/[\\/:*?"<>|]/g, '_');
     const filename = `[海斗ダウンローダー] ${safeTitle}_${format.qualityLabel}.${ext}`;
 

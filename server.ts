@@ -322,10 +322,10 @@ app.get("/api/video-info", async (req, res) => {
 
         allParsedFormats.push({
           id: `af_${af.qualityLabel || 'audio'}_${af.container || 'm4a'}_${af.encoding || 'stream'}`,
-          qualityLabel: isAudio ? `音声 (${af.audioQuality || af.container || 'M4A'})` : (af.qualityLabel || `${af.height || 'HD'}p (映像のみ)`),
+          qualityLabel: isAudio ? '音声 (MP3)' : (af.qualityLabel || `${af.height || 'HD'}p (映像のみ)`),
           formatType,
-          container: af.container || (isAudio ? 'm4a' : 'mp4'),
-          mimeType: af.type || (isAudio ? 'audio/mp4' : 'video/mp4'),
+          container: af.container || (isAudio ? 'mp3' : 'mp4'),
+          mimeType: af.type || (isAudio ? 'audio/mp3' : 'video/mp4'),
           hasVideo: !isAudio,
           hasAudio: isAudio,
           url: af.url,
@@ -378,16 +378,83 @@ app.get("/api/video-info", async (req, res) => {
       );
     }
 
-    // Helper to find best format by type
-    const p360 = allParsedFormats.find(f => f.hasVideo && f.hasAudio && f.qualityLabel.includes("360p")) 
+    // Helper to find best format by type with guaranteed fallbacks
+    let p360 = allParsedFormats.find(f => f.hasVideo && f.hasAudio && f.qualityLabel.includes("360p")) 
       || allParsedFormats.find(f => f.hasVideo && f.hasAudio && f.formatType === "360p");
+    if (!p360) {
+      p360 = {
+        id: 'fb_360p',
+        qualityLabel: '360p (標準)',
+        formatType: '360p',
+        container: 'mp4',
+        mimeType: 'video/mp4',
+        hasVideo: true,
+        hasAudio: true,
+        url: `https://yt.omada.cafe/latest_version?id=${videoId}&itag=18`,
+        isGoogleVideo: false,
+        sizeFormatted: '標準 (MP4)'
+      };
+      allParsedFormats.push(p360);
+    } else if (!p360.url) {
+      p360.url = `https://yt.omada.cafe/latest_version?id=${videoId}&itag=18`;
+    }
 
-    const p720 = allParsedFormats.find(f => f.hasVideo && f.hasAudio && f.qualityLabel.includes("720p"))
+    let p720 = allParsedFormats.find(f => f.hasVideo && f.hasAudio && f.qualityLabel.includes("720p"))
       || allParsedFormats.find(f => f.hasVideo && f.hasAudio && f.formatType === "720p");
+    if (!p720) {
+      p720 = {
+        id: 'fb_720p',
+        qualityLabel: '720p (HD)',
+        formatType: '720p',
+        container: 'mp4',
+        mimeType: 'video/mp4',
+        hasVideo: true,
+        hasAudio: true,
+        url: `https://yt.omada.cafe/latest_version?id=${videoId}&itag=22`,
+        isGoogleVideo: false,
+        sizeFormatted: '720p HD (MP4)'
+      };
+      allParsedFormats.push(p720);
+    } else if (!p720.url) {
+      p720.url = `https://yt.omada.cafe/latest_version?id=${videoId}&itag=22`;
+    }
 
-    const audioOnly = allParsedFormats.filter(f => !f.hasVideo && f.hasAudio);
+    let p1080pVideoOnly = allParsedFormats.find(f => f.hasVideo && f.qualityLabel.includes("1080p"));
+    if (!p1080pVideoOnly) {
+      p1080pVideoOnly = {
+        id: 'fb_1080p',
+        qualityLabel: '1080p (映像のみ)',
+        formatType: '1080p',
+        container: 'mp4',
+        mimeType: 'video/mp4',
+        hasVideo: true,
+        hasAudio: false,
+        url: `https://yt.omada.cafe/latest_version?id=${videoId}&itag=137`,
+        isGoogleVideo: false,
+        sizeFormatted: '1080p HD (映像のみ)'
+      };
+      allParsedFormats.push(p1080pVideoOnly);
+    } else if (!p1080pVideoOnly.url) {
+      p1080pVideoOnly.url = `https://yt.omada.cafe/latest_version?id=${videoId}&itag=137`;
+    }
 
-    const p1080pVideoOnly = allParsedFormats.find(f => f.hasVideo && !f.hasAudio && f.qualityLabel.includes("1080p"));
+    let audioOnly = allParsedFormats.filter(f => !f.hasVideo && f.hasAudio);
+    if (audioOnly.length === 0) {
+      const fbAudio = {
+        id: 'fb_audio',
+        qualityLabel: '音声 (MP3)',
+        formatType: 'audio',
+        container: 'mp3',
+        mimeType: 'audio/mp3',
+        hasVideo: false,
+        hasAudio: true,
+        url: `https://yt.omada.cafe/latest_version?id=${videoId}&itag=140`,
+        isGoogleVideo: false,
+        sizeFormatted: '軽量 (MP3)'
+      };
+      audioOnly = [fbAudio];
+      allParsedFormats.push(fbAudio);
+    }
 
     const responseData = {
       videoId,

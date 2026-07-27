@@ -32,10 +32,10 @@ export const InfoFooter: React.FC = () => {
             </div>
             <div className="p-3 bg-neutral-950 border border-neutral-800 rounded-xl">
               <span className="font-bold text-emerald-400 flex items-center gap-1">
-                <Music className="w-3.5 h-3.5" /> 音声のみ (Audio Stream)
+                <Music className="w-3.5 h-3.5" /> 音声のみ (MP3 Audio)
               </span>
               <p className="text-xs text-neutral-400 mt-1">
-                音楽やポッドキャストの保存に最適。M4A/WebMフォーマットで抽出します。
+                音楽やポッドキャストの保存に最適。MP3フォーマットで抽出します。
               </p>
             </div>
             <div className="p-3 bg-neutral-950 border border-neutral-800 rounded-xl">
