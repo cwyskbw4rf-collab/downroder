@@ -18,26 +18,23 @@ export const MediaPlayerModal: React.FC<MediaPlayerModalProps> = ({
   onDownloadFromPlayer
 }) => {
   const [hasError, setHasError] = useState(false);
-
-  if (!isOpen || !video || !format) return null;
-
-  const isAudioOnly = !format.hasVideo && format.hasAudio;
-
-  const proxyStreamUrl = `/api/stream-player?url=${encodeURIComponent(format.url || '')}&videoId=${video.videoId}&formatType=${format.formatType || '360p'}`;
-  const directUrl = format.url || `https://yt.omada.cafe/latest_version?id=${video.videoId}&itag=${isAudioOnly ? '140' : '18'}`;
-
-  const [currentSrc, setCurrentSrc] = useState(proxyStreamUrl);
+  const [currentSrc, setCurrentSrc] = useState('');
   const [useEmbed, setUseEmbed] = useState(false);
 
   React.useEffect(() => {
-    if (format && video) {
+    if (isOpen && format && video) {
       const isAudio = !format.hasVideo && format.hasAudio;
       const proxyUrl = `/api/stream-player?url=${encodeURIComponent(format.url || '')}&videoId=${video.videoId}&formatType=${format.formatType || (isAudio ? 'audio' : '360p')}`;
       setCurrentSrc(proxyUrl);
       setHasError(false);
       setUseEmbed(false);
     }
-  }, [format, video]);
+  }, [isOpen, format, video]);
+
+  if (!isOpen || !video || !format) return null;
+
+  const isAudioOnly = !format.hasVideo && format.hasAudio;
+  const directUrl = format.url || `https://yt.omada.cafe/latest_version?id=${video.videoId}&itag=${isAudioOnly ? '140' : '18'}`;
 
   const handleMediaError = () => {
     if (currentSrc.includes('/api/stream-player')) {

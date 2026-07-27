@@ -14,8 +14,8 @@ Node.js フルスタックサーバーとして常時起動・運用できます
 4. 設定を以下のように指定します：
    - **Name**: `kaitodownloader`
    - **Environment**: `Node`
-   - **Build Command**: `yarn install; yarn build`
-   - **Start Command**: `yarn start`
+   - **Build Command**: `npm run build`
+   - **Start Command**: `npm run start`
    - **Instance Type**: Free
 5. **Create Web Service** をクリックすると、自動ビルドが実行され数分でURLが発行されます。
 
