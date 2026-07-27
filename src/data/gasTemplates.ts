@@ -126,7 +126,7 @@ function generateFallbackVideoData(videoId) {
       p1080pVideoOnly: { qualityLabel: "1080p (映像)", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=137" },
       p720: { qualityLabel: "720p", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=22" },
       p360: { qualityLabel: "360p", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=18" },
-      audioOnly: [{ qualityLabel: "音声 (m4a)", container: "m4a", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=140" }]
+      audioOnly: [{ qualityLabel: "音声 (MP3)", container: "mp3", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=140" }]
     },
     invidiousInstanceUsed: "Direct Stream Generator"
   };
@@ -147,7 +147,7 @@ function processVideoData(data, videoId, instance) {
     data.adaptiveFormats.forEach(function(af) {
       var isAudio = af.type && af.type.indexOf("audio") !== -1;
       if (isAudio) {
-        audioOnly.push({ qualityLabel: "音声 (" + (af.container || "m4a") + ")", container: af.container || "m4a", url: af.url });
+        audioOnly.push({ qualityLabel: "音声 (MP3)", container: "mp3", url: af.url });
       }
       if (af.qualityLabel && af.qualityLabel.indexOf("1080p") !== -1 && !p1080p) {
         p1080p = { qualityLabel: "1080p (映像のみ)", container: af.container || "mp4", url: af.url };
@@ -159,7 +159,7 @@ function processVideoData(data, videoId, instance) {
   if (!p720) p720 = { qualityLabel: "720p", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=22" };
   if (!p1080p) p1080p = { qualityLabel: "1080p (映像のみ)", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=137" };
   if (audioOnly.length === 0) {
-    audioOnly.push({ qualityLabel: "音声 (m4a)", container: "m4a", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=140" });
+    audioOnly.push({ qualityLabel: "音声 (MP3)", container: "mp3", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=140" });
   }
 
   return {

@@ -50,8 +50,8 @@ GASのエディタ（`Code.gs`）の既存コードをすべて消去し、以�
 ```javascript
 /**
  * 海斗ダウンローダー - Google Apps Script (Code.gs)
- * フル機能版: 動画解析 / 検索 / トレンド取得 / 1080p・720p・360p・音声対応
- * サムネイルBase64変換 & 個別リンク発行機能付き
+ * フル機能版: 動画解析 / 検索 / トレンド取得 / 1080p・720p・360p・MP3音声対応
+ * サムネイルBase64変換機能付き
  */
 
 function doGet(e) {
@@ -174,7 +174,7 @@ function generateFallbackVideoData(videoId) {
       p1080pVideoOnly: { qualityLabel: "1080p (映像)", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=137" },
       p720: { qualityLabel: "720p", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=22" },
       p360: { qualityLabel: "360p", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=18" },
-      audioOnly: [{ qualityLabel: "音声 (m4a)", container: "m4a", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=140" }]
+      audioOnly: [{ qualityLabel: "音声 (MP3)", container: "mp3", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=140" }]
     },
     invidiousInstanceUsed: "Direct Stream Generator"
   };
@@ -195,7 +195,7 @@ function processVideoData(data, videoId, instance) {
     data.adaptiveFormats.forEach(function(af) {
       var isAudio = af.type && af.type.indexOf("audio") !== -1;
       if (isAudio) {
-        audioOnly.push({ qualityLabel: "音声 (" + (af.container || "m4a") + ")", container: af.container || "m4a", url: af.url });
+        audioOnly.push({ qualityLabel: "音声 (MP3)", container: "mp3", url: af.url });
       }
       if (af.qualityLabel && af.qualityLabel.indexOf("1080p") !== -1 && !p1080p) {
         p1080p = { qualityLabel: "1080p (映像のみ)", container: af.container || "mp4", url: af.url };
@@ -207,7 +207,7 @@ function processVideoData(data, videoId, instance) {
   if (!p720) p720 = { qualityLabel: "720p", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=22" };
   if (!p1080p) p1080p = { qualityLabel: "1080p (映像のみ)", container: "mp4", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=137" };
   if (audioOnly.length === 0) {
-    audioOnly.push({ qualityLabel: "音声 (m4a)", container: "m4a", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=140" });
+    audioOnly.push({ qualityLabel: "音声 (MP3)", container: "mp3", url: "https://yt.omada.cafe/latest_version?id=" + videoId + "&itag=140" });
   }
 
   return {
@@ -245,7 +245,7 @@ GASエディタ左側の「ファイルを追加 (`+`)」から **「HTML」** �
         <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center font-black text-xl text-white shadow-lg shadow-red-600/50">海</div>
         <div>
           <h1 class="text-lg font-black text-red-500 tracking-wide">海斗ダウンローダー</h1>
-          <p class="text-[11px] text-neutral-400">GAS フル機能対応 WebApp (Base64サムネ＆個別リンク発行対応)</p>
+          <p class="text-[11px] text-neutral-400">GAS フル機能対応 WebApp (Base64サムネ＆MP3音声対応)</p>
         </div>
       </div>
     </header>
@@ -323,17 +323,6 @@ GASエディタ左側の「ファイルを追加 (`+`)」から **「HTML」** �
         .fetchVideoInfo(q);
     }
 
-    function generateShareLink(videoId) {
-      var baseUrl = window.location.href.split('?')[0].split('#')[0];
-      var shareUrl = baseUrl + '?v=' + encodeURIComponent(videoId);
-      
-      navigator.clipboard.writeText(shareUrl).then(function() {
-        alert('🔗 個別配布用リンクをコピーしました！\n\n' + shareUrl + '\n\nこのリンクを誰にでも共有できます。');
-      }).catch(function() {
-        prompt('このリンクをコピーして共有してください:', shareUrl);
-      });
-    }
-
     function renderVideoResult(data) {
       showLoading(false);
       if (!data || data.error) return handleError(data ? data.error : '解析できませんでした');
@@ -370,7 +359,6 @@ GASエディタ左側の「ファイルを追加 (`+`)」から **「HTML」** �
             '<p class="text-xs text-red-400 font-bold">' + escapeHtml(data.author) + '</p>' +
             '<div class="pt-2 flex flex-wrap gap-2">' +
               (p720 ? '<button onclick="openPlayer(\'' + escapeQuotes(data.title) + '\', \'' + p720.url + '\')" class="px-3.5 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold shadow-md cursor-pointer flex items-center gap-1">▶ インライン再生</button>' : '') +
-              '<button onclick="generateShareLink(\'' + data.videoId + '\')" class="px-3.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-red-300 border border-red-800/80 rounded-lg text-xs font-bold shadow-md cursor-pointer flex items-center gap-1">🔗 配布用個別リンクを発行</button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -380,7 +368,7 @@ GASエディタ左側の「ファイルを追加 (`+`)」から **「HTML」** �
             (p1080 ? '<a href="' + p1080.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 hover:border-red-600 rounded-xl text-xs font-bold text-white flex justify-between items-center"><span>1080p (高画質・映像)</span><span class="text-red-400">DL ↗</span></a>' : '') +
             (p720 ? '<a href="' + p720.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 hover:border-red-600 rounded-xl text-xs font-bold text-white flex justify-between items-center"><span>720p (標準動画)</span><span class="text-red-400">DL ↗</span></a>' : '') +
             (p360 ? '<a href="' + p360.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-neutral-800 hover:border-red-600 rounded-xl text-xs font-bold text-white flex justify-between items-center"><span>360p (軽量動画)</span><span class="text-red-400">DL ↗</span></a>' : '') +
-            (audio ? '<a href="' + audio.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-red-900 hover:bg-red-950/40 rounded-xl text-xs font-bold text-red-400 flex justify-between items-center"><span>音声のみ (m4a/MP3)</span><span>DL ↗</span></a>' : '') +
+            (audio ? '<a href="' + audio.url + '" target="_blank" rel="noopener noreferrer" class="p-2.5 bg-neutral-900 border border-red-900 hover:bg-red-950/40 rounded-xl text-xs font-bold text-red-400 flex justify-between items-center"><span>音声のみ (MP3)</span><span>DL ↗</span></a>' : '') +
           '</div>' +
         '</div>' +
         '</div>';
