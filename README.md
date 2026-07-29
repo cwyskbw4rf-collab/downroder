@@ -46,11 +46,6 @@ Node.js フルスタックサーバーとして常時起動・運用できます
 GASのエディタ（`Code.gs`）の既存コードをすべて消去し、以下のコードを貼り付けます：
 
 ```javascript
-/**
- * 海斗ダウンローダー - Google Apps Script (Code.gs)
- * フル機能版: 動画解析 / 検索 / トレンド取得 / 1080p・360p・MP3音声対応
- * サムネイルBase64変換機能付き
- */
 
 function doGet(e) {
   var template = HtmlService.createTemplateFromFile('Index');
